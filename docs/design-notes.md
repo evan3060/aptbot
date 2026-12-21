@@ -3,6 +3,8 @@
 > 本文档记录 aptbot 项目的设计讨论过程与决策。每次讨论后更新。
 > 参考框架源码已 clone 到项目根目录：`nanobot/`（Python）、`pi/`（pi-mono, TypeScript）、`mastra/`（TypeScript）。
 
+> **状态提示（2026-12-21 核查）：** 本文档记录的是历史设计讨论，其中 L2/L3 规划已被后续决策取代。当前权威规划见 [L2 总体设计](./superpowers/specs/2026-12-21-l2-reliable-personal-agent-design.md) 与 [L2 行动计划](../L2-ACTION-PLAN.md)。关键变化：① L2 范围收窄为「不新增 Agent 能力」，OAuth + MCP 纳入、飞书延后到 L2 末阶段、Telegram 退出；② 首个里程碑为 v0.4.0 Runtime Reliability（Run 生命周期/队列/取消/恢复）；③ 本文档 §12.6 的「L2 首批/次批」已实际在 v0.2.2 交付，不再作为后续待办。本文保留历史原貌，不逐条改写。
+
 ---
 
 ## 0. 项目定位

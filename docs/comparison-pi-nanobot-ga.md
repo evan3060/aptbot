@@ -1,5 +1,7 @@
 # 三方架构对比：pi-agent vs nanobot vs GenericAgent
 
+> **核查提示（2026-12-21）：** nanobot 已从本文写作时的版本迭代到 v0.5.1（本地参考仓库已同步至最新），本文对 nanobot 的能力描述（如渠道、记忆、WebUI）已过时；涉及 L2 决策的部分以 [L2 总体设计](./superpowers/specs/2026-12-21-l2-reliable-personal-agent-design.md) 为准。本文作为历史对比记录保留，不逐条更新。
+
 > 本文档作为 aptbot 后续工作的参考，逐项对比三个轻量级 agent 框架的架构特点。
 > - **pi-agent**：TypeScript，极简无状态生成器 + 事件流，纯 CLI 工具
 > - **nanobot**：Python，完整多平台 IM agent，Channel + MessageBus 架构

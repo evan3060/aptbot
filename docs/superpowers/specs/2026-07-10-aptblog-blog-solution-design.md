@@ -3,6 +3,8 @@
 > **来源：** 本设计源自 aptbot 项目 v0.3.2 规划讨论（2026-07-10）。blog 决定拆分为独立项目 `aptblog`，与 aptbot 完全隔离。本文档为讨论纪要与初始设计，可复制至 aptblog 项目作为起步 spec。
 >
 > **状态：** 设计已确认，待 aptblog 项目落地实施。
+>
+> **说明：** 本文档作为 aptbot 的决策历史记录保留。blog 自有的副本已随目录迁移至 `blog/docs/superpowers/specs/2026-07-10-aptblog-blog-solution-design.md`，blog 相关迭代请以该副本为准。
 
 ## 1. 背景与目标
 

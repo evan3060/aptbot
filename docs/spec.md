@@ -2,6 +2,8 @@
 
 > 本文档为 aptbot 项目的最终确定方案，可直接进入详细设计与开发阶段。所有决策已定，不再包含对比讨论过程。
 
+> **状态提示（2026-12-21 核查）：** 本文档为 v0.2.x 时期规格，部分「后续阶段」描述已被更新。当前能力以源码 + 测试为准（见 [基线审计 Findings](./architecture/baseline-audit-findings.md)）；后续规划以 [L2 总体设计](./superpowers/specs/2026-12-21-l2-reliable-personal-agent-design.md) 为准。变化要点：OAuth/MCP 由「规划」改为 L2 明确纳入、飞书替代 Telegram 作为外部 IM 且延后、新增「不新增 Agent 能力」约束。本文保留历史原貌，下方⏳项仅供对照。
+
 ---
 
 ## 1. 项目定位
