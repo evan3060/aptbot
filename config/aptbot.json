@@ -3,21 +3,21 @@
     {
       "id": "custom",
       "name": "Custom API",
-      "baseUrl": "https://opencode.ai/zen/v1",
+      "baseUrl": "https://api.agnes-ai.cn/v1",
       "auth": {
         "envVar": "CUSTOM_API_KEY"
       },
       "models": [
         {
-          "id": "deepseek-v4-flash-free",
+          "id": "agnes-3.0-flash",
           "api": "openai-completions",
-          "contextWindow": 64000,
-          "maxTokens": 4096
+          "contextWindow": 524288,
+          "maxTokens": 65536
         }
       ]
     }
   ],
-  "defaultModel": "deepseek-v4-flash-free",
+  "defaultModel": "agnes-3.0-flash",
   "dataDir": "./data",
   "deploy": "local",
   "landingPage": true,
