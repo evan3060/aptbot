@@ -44,7 +44,7 @@
 ### 2.3 仓库结构建议
 
 ```
-aptblog/
+blog/
 ├── source/
 │   ├── _posts/           ← 已发布文章（.md）
 │   ├── _drafts/          ← 草稿（hexo publish 升级为正式文章）

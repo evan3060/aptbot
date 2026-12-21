@@ -6,7 +6,7 @@ import matter from 'gray-matter';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const DEFAULT_SOURCE = path.resolve(PROJECT_ROOT, '../aptbot/src/learn/articles/');
+const DEFAULT_SOURCE = path.resolve(PROJECT_ROOT, '../src/learn/articles/');
 const DEFAULT_TARGET = path.resolve(PROJECT_ROOT, 'source');
 // Per spec §3.6, only these target dirs are cleared each run. _drafts is NOT
 // cleared — it may hold hand-written drafts unrelated to this migration; draft

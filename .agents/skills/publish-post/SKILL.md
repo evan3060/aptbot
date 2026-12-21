@@ -19,7 +19,7 @@ Trigger when the user expresses intent to publish a blog post:
 
 - Hexo site initialized (`_config.yml` exists in project root)
 - CI/CD configured (push to main triggers auto-deploy)
-- Current working directory is the aptblog project root
+- Current working directory is the blog directory (aptbot/blog)
 
 ## Workflow
 

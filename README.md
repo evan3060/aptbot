@@ -72,8 +72,8 @@ aptblog implements full bilingual support using a path-prefix scheme:
 Prerequisites: Node.js 20+ and npm.
 
 ```bash
-git clone https://github.com/evan3060/aptblog.git
-cd aptblog
+git clone https://github.com/evan3060/aptblog.git blog
+cd blog
 npm install
 ```
 
@@ -116,7 +116,7 @@ The script:
 ## 🔧 Project Structure
 
 ```
-aptblog/
+blog/
 ├── _config.yml              # Hexo config (title, language, permalink)
 ├── _config.next.yml         # NexT theme config (motion, custom_file_path, cache)
 ├── scripts/

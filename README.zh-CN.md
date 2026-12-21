@@ -72,8 +72,8 @@ aptblog 采用路径前缀方案实现完整的双语支持：
 前置条件：Node.js 20+ 和 npm。
 
 ```bash
-git clone https://github.com/evan3060/aptblog.git
-cd aptblog
+git clone https://github.com/evan3060/aptblog.git blog
+cd blog
 npm install
 ```
 
@@ -116,7 +116,7 @@ node tools/migrate-from-aptbot.mjs
 ## 🔧 项目结构
 
 ```
-aptblog/
+blog/
 ├── _config.yml              # Hexo 配置（标题、语言、permalink）
 ├── _config.next.yml         # NexT 主题配置（动画、自定义文件路径、缓存）
 ├── scripts/

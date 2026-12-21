@@ -1,6 +1,6 @@
 # aptblog 迁移与部署设计
 
-> **来源：** 基于 `2026-07-10-aptblog-blog-solution-design.md`（aptbot v0.3.2 讨论纪要）落地实施。本文档为 aptblog 项目首个 spec，聚焦 VPS gap 修复验证 + aptbot learn 文章迁移 + Hexo 站点初始化与首次部署。
+> **来源：** 基于 `blog/docs/superpowers/specs/2026-07-10-aptblog-blog-solution-design.md`（aptbot v0.3.2 讨论纪要）落地实施。本文档为 aptblog 项目首个 spec，聚焦 VPS gap 修复验证 + aptbot learn 文章迁移 + Hexo 站点初始化与首次部署。
 >
 > **状态：** 设计已确认，待 writing-plans 生成实施计划。
 
@@ -8,7 +8,7 @@
 
 ### 1.1 本次覆盖
 
-1. **VPS gap 修复验证**：确认设计 `2026-07-10-aptblog-blog-solution-design.md` §6 要求的环境项已就绪
+1. **VPS gap 修复验证**：确认设计 `blog/docs/superpowers/specs/2026-07-10-aptblog-blog-solution-design.md` §6 要求的环境项已就绪
 2. **内容迁移**：aptbot `src/learn/articles/` 18 篇文章（Track 1 agent-practice 12 篇 + Track 2 ai-coding-practice 6 篇，中英双语 36 文件 + 配套图片）→ aptblog Hexo 站点，通过自动化脚本一次性完成。注：原始设计文档称"19 篇"系笔误，经 grep 实际验证为 18 篇（编号跳过 12）。
 3. **Hexo 站点初始化与配置**：Next 主题、i18n 双语、Giscus 评论、SEO 插件
 4. **首次手动部署**：本地构建 → git push → VPS pull + 重建 → 验证 `https://blog.aptbot.de/`
@@ -77,9 +77,9 @@
 
 ### 3.2 脚本位置与调用
 
-- 脚本路径：`aptblog/scripts/migrate-from-aptbot.mjs`
-- 源目录参数：默认 `../aptbot/src/learn/articles/`（可通过 CLI 参数覆盖）
-- 输出目录：`aptblog/source/`（_posts/、_posts-en/、images/）
+- 脚本路径：`blog/tools/migrate-from-aptbot.mjs`
+- 源目录参数：默认 `../src/learn/articles/`（可通过 CLI 参数覆盖）
+- 输出目录：`blog/source/`（_posts/、_posts-en/、images/）
 
 ### 3.3 frontmatter 映射规则
 
@@ -105,7 +105,7 @@
 - 源：`aptbot/src/learn/articles/images/<name>.png` + `<name>-gpt.png` + `<name>.md`（图表说明）
 - 源文章图片引用格式统一为 `/learn/articles/images/<name>.png`（aptbot 站点绝对路径，经 grep 验证 30 处引用格式完全一致）
 - 源图片所有文件同目录存放（不按 slug 分子目录），文件名与文章 slug 不对应（如 `dev-workflow.png` 对应文章 `01-dev-workflow`）
-- 目标：`aptblog/source/images/<article-slug>/<name>.png`（按文章 slug 分子目录）
+- 目标：`blog/source/images/<article-slug>/<name>.png`（按文章 slug 分子目录）
 - `*-gpt.png` 保留，与人工版并列存放
 - `*.md`（图表说明文件）：丢弃（图表说明已在正文中引用，独立 .md 是冗余）
 - 文章内图片引用路径：从 `/learn/articles/images/<name>.png` 改为 Hexo 绝对路径 `/images/<slug>/<name>.png`
@@ -120,10 +120,10 @@
 
 ### 3.6 脚本接口契约
 
-脚本作为 Node.js ES module 运行，依赖 gray-matter（在 aptblog 项目 `package.json` 中声明，Hexo 初始化后随依赖安装）。其余仅用 Node.js 内置模块（fs/path/url）。
+脚本作为 Node.js ES module 运行，依赖 gray-matter（在 blog 项目 `package.json` 中声明，Hexo 初始化后随依赖安装）。其余仅用 Node.js 内置模块（fs/path/url）。
 
 **输入**：
-- CLI 参数 `--source=<path>`（可选，默认 `../aptbot/src/learn/articles/`）
+- CLI 参数 `--source=<path>`（可选，默认 `../src/learn/articles/`）
 - CLI 参数 `--dry-run`（可选，仅打印将执行的操作，不写文件）
 
 **输出**：
@@ -142,7 +142,7 @@
 
 ### 4.1 初始化
 
-- `npx hexo init .` 在 aptblog 项目根目录初始化
+- `npx hexo init .` 在 blog 目录初始化
 - 安装 Next 主题：通过 npm（`npm install hexo-theme-next`）或 git clone 主题仓库到 `themes/next`，实施时参照 Next 主题官方文档确认推荐安装方式
 - 安装插件：`hexo-generator-i18n`、`hexo-generator-sitemap`、`hexo-generator-feed`、`hexo-generator-search`
 
@@ -169,7 +169,7 @@
 ### 4.4 仓库结构（最终）
 
 ```
-aptblog/
+blog/
 ├── source/
 │   ├── _posts/           ← 中文文章（18 篇）
 │   ├── _posts-en/        ← 英文文章（18 篇）
@@ -177,7 +177,7 @@ aptblog/
 │   ├── about/            ← 关于页
 │   └── images/<slug>/    ← 按文章 slug 分目录的图片
 ├── themes/next/          ← Next 主题
-├── scripts/
+├── tools/
 │   └── migrate-from-aptbot.mjs  ← 迁移脚本
 ├── _config.yml           ← Hexo 主配置
 ├── _config.next.yml      ← Next 主题配置
@@ -344,7 +344,7 @@ aptblog/
 
 ## 9. 参考资料
 
-- 原始设计文档：`2026-07-10-aptblog-blog-solution-design.md`（aptblog 项目根目录）
+- 原始设计文档：`blog/docs/superpowers/specs/2026-07-10-aptblog-blog-solution-design.md`（blog 目录）
 - aptbot learn 源文章：`aptbot/src/learn/articles/`
 - aptbot 文章 schema：`aptbot/src/learn/article-types.ts` ArticleMetaSchema
 - aptbot 文章加载器：`aptbot/src/learn/article-loader.ts`（参考 frontmatter 解析逻辑）
