@@ -3,13 +3,13 @@
     {
       "id": "custom",
       "name": "Custom API",
-      "baseUrl": "https://api.agnes-ai.cn/v1",
+      "baseUrl": "https://token.sensenova.cn/v1",
       "auth": {
         "envVar": "CUSTOM_API_KEY"
       },
       "models": [
         {
-          "id": "agnes-3.0-flash",
+          "id": "sensenova-6.9-flash",
           "api": "openai-completions",
           "contextWindow": 524288,
           "maxTokens": 65536
@@ -17,7 +17,7 @@
       ]
     }
   ],
-  "defaultModel": "agnes-3.0-flash",
+  "defaultModel": "sensenova-6.9-flash",
   "dataDir": "./data",
   "deploy": "local",
   "landingPage": true,
