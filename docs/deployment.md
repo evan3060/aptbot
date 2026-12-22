@@ -89,7 +89,26 @@ CUSTOM_API_KEY=<your-provider-api-key>
 APTBOT_AUTH_TOKEN=<openssl-rand-hex-32-生成的随机-token>
 HOST=127.0.0.1
 PORT=8080
+
+# === 模型配置 ===
+# 设置 APTBOT_MODEL_BASE_URL 后，模型参数完全由 .env 提供（config/*.json 中的模型值仅作回退）
+# 切换模型只需改这里的 APTBOT_MODEL_ID / APTBOT_DEFAULT_MODEL 等，无需改代码或 config/*.json
+APTBOT_MODEL_PROVIDER_ID=custom
+APTBOT_MODEL_NAME=Custom API
+APTBOT_MODEL_BASE_URL=https://token.sensenova.cn/v1
+APTBOT_MODEL_ID=sensenova-6.9-flash
+APTBOT_MODEL_API=openai-completions          # anthropic-messages | openai-responses | openai-completions
+APTBOT_MODEL_CONTEXT_WINDOW=524288
+APTBOT_MODEL_MAX_TOKENS=65536
+APTBOT_DEFAULT_MODEL=sensenova-6.9-flash
+APTBOT_MODEL_KEY_ENV=CUSTOM_API_KEY          # 存放 API key 的环境变量名
 ```
+
+> **模型配置优先级：** 只要设置了 `APTBOT_MODEL_BASE_URL`，provider 与 model 就完全由上面的
+> `APTBOT_MODEL_*` 变量构建，`config/aptbot.json` 中的 `providers` / `defaultModel` 被忽略（仅作未提供
+> env 时的回退，兼容 clone 用户）。改完 `.env` 需重启服务生效。
+> 必需项：`APTBOT_MODEL_BASE_URL` / `APTBOT_MODEL_ID` / `APTBOT_MODEL_API` /
+> `APTBOT_MODEL_CONTEXT_WINDOW` / `APTBOT_MODEL_MAX_TOKENS`；其余可选。
 
 生成强随机 token：
 

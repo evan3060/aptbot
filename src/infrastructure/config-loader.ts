@@ -2,11 +2,93 @@ import { readFile, stat } from 'node:fs/promises';
 import {
   type AptbotConfig,
   type ProviderConfig,
+  type Api,
   validateConfig,
   defaultConfig,
 } from './config-types.js';
 
 export const DEFAULT_CONFIG_PATH = './config/aptbot.json';
+
+/**
+ * 模型相关环境变量名。当 APTBOT_MODEL_BASE_URL 设置时，provider/model 配置
+ * 完全由这些 env 构建，不依赖 config/*.json 中的硬编码值——便于调整模型只需改 .env。
+ * 未设置 APTBOT_MODEL_BASE_URL 时走 config/*.json（兼容 clone 用户与既有部署）。
+ */
+export const MODEL_ENV = {
+  providerId: 'APTBOT_MODEL_PROVIDER_ID',
+  name: 'APTBOT_MODEL_NAME',
+  baseUrl: 'APTBOT_MODEL_BASE_URL',
+  modelId: 'APTBOT_MODEL_ID',
+  api: 'APTBOT_MODEL_API',
+  contextWindow: 'APTBOT_MODEL_CONTEXT_WINDOW',
+  maxTokens: 'APTBOT_MODEL_MAX_TOKENS',
+  defaultModel: 'APTBOT_DEFAULT_MODEL',
+  keyEnv: 'APTBOT_MODEL_KEY_ENV',
+} as const;
+
+const VALID_APIS: readonly Api[] = ['anthropic-messages', 'openai-responses', 'openai-completions'];
+
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`[aptbot] ${name} is required when ${MODEL_ENV.baseUrl} is set`);
+  }
+  return value;
+}
+
+function parsePositiveIntEnv(name: string): number {
+  const raw = requireEnv(name);
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n <= 0) {
+    throw new Error(`[aptbot] ${name} must be a positive integer, got: ${raw}`);
+  }
+  return n;
+}
+
+/**
+ * 用 env 覆盖模型的 provider/model 配置。
+ * - 未设置 APTBOT_MODEL_BASE_URL → 原样返回（config/*.json 生效）
+ * - 已设置 → 必需项缺失/非法时抛错；最终配置经 zod 校验
+ * - 仅替换 providers 与 defaultModel；dataDir/deploy/landingPage 等仍来自 config/*.json
+ */
+export function applyModelEnvOverrides(config: AptbotConfig): AptbotConfig {
+  if (!process.env[MODEL_ENV.baseUrl]) return config;
+
+  const modelId = requireEnv(MODEL_ENV.modelId);
+  const apiRaw = requireEnv(MODEL_ENV.api);
+  if (!VALID_APIS.includes(apiRaw as Api)) {
+    throw new Error(`[aptbot] ${MODEL_ENV.api} must be one of ${VALID_APIS.join(', ')}, got: ${apiRaw}`);
+  }
+
+  const provider: ProviderConfig = {
+    id: process.env[MODEL_ENV.providerId] ?? 'custom',
+    name: process.env[MODEL_ENV.name] ?? 'Custom API',
+    baseUrl: requireEnv(MODEL_ENV.baseUrl),
+    auth: { envVar: process.env[MODEL_ENV.keyEnv] ?? 'CUSTOM_API_KEY' },
+    models: [
+      {
+        id: modelId,
+        api: apiRaw as Api,
+        contextWindow: parsePositiveIntEnv(MODEL_ENV.contextWindow),
+        maxTokens: parsePositiveIntEnv(MODEL_ENV.maxTokens),
+      },
+    ],
+  };
+
+  const merged: AptbotConfig = {
+    ...config,
+    providers: [provider],
+    defaultModel: process.env[MODEL_ENV.defaultModel] ?? modelId,
+  };
+
+  const validation = validateConfig(merged);
+  if (!validation.success) {
+    throw new Error(
+      `config validation failed after env override:\n${validation.errors.map((e) => `  - ${e}`).join('\n')}`,
+    );
+  }
+  return validation.data;
+}
 
 /**
  * §10.8 loadConfig: 优先读取 APTBOT_CONFIG 环境变量，否则用 DEFAULT_CONFIG_PATH。
@@ -45,7 +127,7 @@ export function parseAptbotConfig(raw: string): AptbotConfig {
       `config validation failed:\n${result.errors.map((e) => `  - ${e}`).join('\n')}`,
     );
   }
-  return mergeWithDefaults(result.data);
+  return applyModelEnvOverrides(mergeWithDefaults(result.data));
 }
 
 /**

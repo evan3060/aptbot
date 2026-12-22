@@ -7,6 +7,8 @@ import {
   DEFAULT_CONFIG_PATH,
   ConfigLoader,
   parseAptbotConfig,
+  applyModelEnvOverrides,
+  MODEL_ENV,
 } from '../../src/infrastructure/config-loader.js';
 import type { AptbotConfig, ProviderConfig } from '../../src/infrastructure/config-types.js';
 
@@ -379,5 +381,154 @@ describe('parseAptbotConfig', () => {
 
   it('throws on schema validation failure', () => {
     expect(() => parseAptbotConfig(JSON.stringify({ providers: [], defaultModel: 'x' }))).toThrow();
+  });
+});
+
+describe('applyModelEnvOverrides', () => {
+  const MODEL_ENV_KEYS = Object.values(MODEL_ENV);
+
+  function baseConfig(): AptbotConfig {
+    return {
+      providers: [
+        {
+          id: 'custom',
+          name: 'Custom API',
+          baseUrl: 'https://default.example.com/v1',
+          auth: { envVar: 'CUSTOM_API_KEY' },
+          models: [
+            { id: 'default-model', api: 'openai-completions', contextWindow: 100, maxTokens: 10 },
+          ],
+        },
+      ],
+      defaultModel: 'default-model',
+      dataDir: './data',
+      deploy: 'local',
+    };
+  }
+
+  function setModelEnv(overrides: Record<string, string> = {}): void {
+    process.env[MODEL_ENV.baseUrl] = 'https://token.sensenova.cn/v1';
+    process.env[MODEL_ENV.modelId] = 'sensenova-6.9-flash';
+    process.env[MODEL_ENV.api] = 'openai-completions';
+    process.env[MODEL_ENV.contextWindow] = '524288';
+    process.env[MODEL_ENV.maxTokens] = '65536';
+    process.env[MODEL_ENV.defaultModel] = 'sensenova-6.9-flash';
+    process.env[MODEL_ENV.keyEnv] = 'CUSTOM_API_KEY';
+    for (const [k, v] of Object.entries(overrides)) process.env[k] = v;
+  }
+
+  beforeEach(() => {
+    for (const k of MODEL_ENV_KEYS) delete process.env[k];
+  });
+
+  afterEach(() => {
+    for (const k of MODEL_ENV_KEYS) delete process.env[k];
+  });
+
+  it('returns config unchanged when APTBOT_MODEL_BASE_URL is not set', () => {
+    const config = baseConfig();
+    expect(applyModelEnvOverrides(config)).toBe(config);
+  });
+
+  it('builds provider/model entirely from env when base URL is set', () => {
+    setModelEnv();
+    const result = applyModelEnvOverrides(baseConfig());
+    expect(result.providers).toHaveLength(1);
+    expect(result.providers[0].baseUrl).toBe('https://token.sensenova.cn/v1');
+    expect(result.providers[0].models[0].id).toBe('sensenova-6.9-flash');
+    expect(result.providers[0].models[0].contextWindow).toBe(524288);
+    expect(result.providers[0].models[0].maxTokens).toBe(65536);
+    expect(result.defaultModel).toBe('sensenova-6.9-flash');
+  });
+
+  it('defaults provider id/name/keyEnv when optional env vars are absent', () => {
+    setModelEnv();
+    delete process.env[MODEL_ENV.providerId];
+    delete process.env[MODEL_ENV.name];
+    delete process.env[MODEL_ENV.keyEnv];
+    const result = applyModelEnvOverrides(baseConfig());
+    expect(result.providers[0].id).toBe('custom');
+    expect(result.providers[0].name).toBe('Custom API');
+    expect(result.providers[0].auth.envVar).toBe('CUSTOM_API_KEY');
+  });
+
+  it('uses provider id/name/keyEnv from env when provided', () => {
+    setModelEnv({
+      [MODEL_ENV.providerId]: 'sensenova',
+      [MODEL_ENV.name]: 'SenseNova',
+      [MODEL_ENV.keyEnv]: 'SENSENOVA_KEY',
+    });
+    const result = applyModelEnvOverrides(baseConfig());
+    expect(result.providers[0].id).toBe('sensenova');
+    expect(result.providers[0].name).toBe('SenseNova');
+    expect(result.providers[0].auth.envVar).toBe('SENSENOVA_KEY');
+  });
+
+  it('falls back defaultModel to model id when APTBOT_DEFAULT_MODEL is absent', () => {
+    setModelEnv();
+    delete process.env[MODEL_ENV.defaultModel];
+    const result = applyModelEnvOverrides(baseConfig());
+    expect(result.defaultModel).toBe('sensenova-6.9-flash');
+  });
+
+  it('throws when a required env var is missing', () => {
+    setModelEnv();
+    delete process.env[MODEL_ENV.modelId];
+    expect(() => applyModelEnvOverrides(baseConfig())).toThrow(/APTBOT_MODEL_ID is required/);
+  });
+
+  it('throws on invalid API value', () => {
+    setModelEnv({ [MODEL_ENV.api]: 'bogus-api' });
+    expect(() => applyModelEnvOverrides(baseConfig())).toThrow(/APTBOT_MODEL_API must be one of/);
+  });
+
+  it('throws on non-positive-integer context window / max tokens', () => {
+    setModelEnv({ [MODEL_ENV.contextWindow]: 'abc' });
+    expect(() => applyModelEnvOverrides(baseConfig())).toThrow(/positive integer/);
+    setModelEnv({ [MODEL_ENV.contextWindow]: '524288', [MODEL_ENV.maxTokens]: '0' });
+    expect(() => applyModelEnvOverrides(baseConfig())).toThrow(/positive integer/);
+  });
+
+  it('keeps non-model config fields from JSON', () => {
+    setModelEnv();
+    const config = baseConfig();
+    const result = applyModelEnvOverrides({ ...config, dataDir: './custom-data', deploy: 'cf' });
+    expect(result.dataDir).toBe('./custom-data');
+    expect(result.deploy).toBe('cf');
+  });
+});
+
+describe('parseAptbotConfig with model env overrides', () => {
+  const MODEL_ENV_KEYS = Object.values(MODEL_ENV);
+  afterEach(() => {
+    for (const k of MODEL_ENV_KEYS) delete process.env[k];
+  });
+
+  it('applies env overrides through parseAptbotConfig', () => {
+    for (const k of MODEL_ENV_KEYS) delete process.env[k];
+    process.env[MODEL_ENV.baseUrl] = 'https://token.sensenova.cn/v1';
+    process.env[MODEL_ENV.modelId] = 'sensenova-6.9-flash';
+    process.env[MODEL_ENV.api] = 'openai-completions';
+    process.env[MODEL_ENV.contextWindow] = '524288';
+    process.env[MODEL_ENV.maxTokens] = '65536';
+    process.env[MODEL_ENV.defaultModel] = 'sensenova-6.9-flash';
+
+    const raw = JSON.stringify({
+      providers: [
+        {
+          id: 'custom',
+          name: 'Custom API',
+          baseUrl: 'https://old.example.com/v1',
+          auth: { envVar: 'CUSTOM_API_KEY' },
+          models: [{ id: 'old-model', api: 'openai-completions', contextWindow: 100, maxTokens: 10 }],
+        },
+      ],
+      defaultModel: 'old-model',
+      dataDir: './data',
+      deploy: 'local',
+    });
+    const config = parseAptbotConfig(raw);
+    expect(config.defaultModel).toBe('sensenova-6.9-flash');
+    expect(config.providers[0].baseUrl).toBe('https://token.sensenova.cn/v1');
   });
 });
