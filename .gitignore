@@ -35,3 +35,6 @@ tests/uat/screenshots/
 
 # 临时调试脚本（不上传）
 tmp-*.py
+
+# CodeGraph 本地工具缓存（非项目代码）
+.codegraph/
