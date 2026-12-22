@@ -1,0 +1,170 @@
+# aptblog 内容资产清单
+# 唯一事实来源：记录每篇主题的语言版本、状态、关联工程版本
+# 基线日期：2026-12-21
+# 策略：仅中文。历史英文版保留但不维护、不更新、不新增。
+
+meta:
+  baseline: v0.3.2 / HEAD 127a343
+  audited_at: '2026-12-21'
+  language_policy: chinese-only
+  existing_topics: 40
+  planned_topics: 1
+  planned_topics_note: T1-12 为编号空缺占位，核查后决定补写或标记 merged/skipped，不计入现有主题
+  chinese_topics: 40
+  historical_english_versions: 18
+  english_policy: retained-but-unmaintained
+  republish: true
+  republish_note: 用户将全部重新发布，可能发布到新网站；编号/标题/分配可调整，slug/主题为唯一标识
+  renumbering_allowed: true
+  site_agnostic: true
+
+status_legend:
+  published: 已构建并发布
+  committed: 已提交未确认发布
+  uncommitted: 已撰写未提交
+  planned: 选题状态（非文章文件）
+  merged_or_skipped: 编号空缺，内容已被覆盖
+
+series:
+  track1:
+    name: Agent 体系实践
+    language: zh-CN only
+    topics:
+      - id: T1-01
+        slug: 01-what-is-agent
+        title: 什么是 Agent
+        zh: published
+        en: retained
+      - id: T1-02
+        slug: 02-aptbot-architecture
+        title: aptbot 架构
+        zh: published
+        en: retained
+      - id: T1-03
+        slug: 03-provider-system
+        title: Provider 系统
+        zh: published
+        en: retained
+      - id: T1-04
+        slug: 04-tool-system
+        title: Tool 系统
+        zh: published
+        en: retained
+      - id: T1-05
+        slug: 05-memory-system
+        title: Memory 系统
+        zh: published
+        en: retained
+      - id: T1-06
+        slug: 06-skills-system
+        title: Skills 系统
+        zh: published
+        en: retained
+      - id: T1-07
+        slug: 07-hook-system
+        title: Hook 系统
+        zh: published
+        en: retained
+      - id: T1-08
+        slug: 08-channel-transport
+        title: Channel 与传输
+        zh: published
+        en: retained
+      - id: T1-09
+        slug: 09-session-multiuser
+        title: Session 与多用户
+        zh: published
+        en: retained
+      - id: T1-10
+        slug: 10-security-model
+        title: 安全模型
+        zh: published
+        en: retained
+      - id: T1-11
+        slug: 11-error-streaming-ux
+        title: 错误处理与流式 UX
+        zh: published
+        en: retained
+      - id: T1-12
+        slug: null
+        title: 编号空缺（已核查）
+        zh: merged_or_skipped
+        en: null
+        note: Phase 0 核查结论——Track 1 原始规划 13 篇，实际完成 12 篇（编号 01-11 + 13，缺 12 独立文件）；未发现独立第 12 篇选题的遗留草稿或大纲，判定为编号空缺。原 v0.3.2 设计文档称 19 篇系笔误，经迁移核实为 18 篇。重新发布时可重新编号，不强行补写。
+      - id: T1-13
+        slug: 13-agent-future-roadmap
+        title: Agent 的未来演进路线
+        zh: published
+        en: retained
+        note: 重新发布时可调整编号，slug/主题为唯一标识
+
+  track2:
+    name: AI 辅助编码实践
+    language: zh-CN only
+    topics:
+      - id: T2-01
+        slug: 01-dev-workflow
+        title: 开发工作流
+        zh: published
+        en: retained
+      - id: T2-02
+        slug: 02-coding-accuracy
+        title: 编码准确性
+        zh: published
+        en: retained
+      - id: T2-03
+        slug: 03-spec-document-management
+        title: 规格文档管理
+        zh: published
+        en: retained
+      - id: T2-04
+        slug: 04-long-term-iteration
+        title: 长期迭代
+        zh: published
+        en: retained
+      - id: T2-05
+        slug: 05-boundary-issues
+        title: 边界问题
+        zh: published
+        en: retained
+      - id: T2-06
+        slug: 06-continuous-improvement
+        title: 持续改进
+        zh: published
+        en: retained
+
+  dev_process:
+    name: AI 研发流程深度解析 / aptbot 开发实录
+    language: zh-CN only
+    topics:
+      - { id: DP-01, slug: dev-process-01-workflows-overview, zh: published }
+      - { id: DP-02, slug: dev-process-02-superpowers-deep-dive, zh: published }
+      - { id: DP-03, slug: dev-process-03-openspec-deep-dive, zh: published }
+      - { id: DP-04, slug: dev-process-04-ecc-deep-dive, zh: published }
+      - { id: DP-05, slug: dev-process-05-mattpocock-deep-dive, zh: published }
+      - { id: DP-06, slug: dev-process-06-gstack-deep-dive, zh: published }
+      - { id: DP-07, slug: dev-process-07-process-landscape, zh: published }
+      - { id: DP-08, slug: dev-process-08-explore-node, zh: published }
+      - { id: DP-09, slug: dev-process-09-spec-node, zh: published }
+      - { id: DP-10, slug: dev-process-10-plan-node, zh: published }
+      - { id: DP-11, slug: dev-process-11-execute-node, zh: published }
+      - { id: DP-12, slug: dev-process-12-review-verify-node, zh: published }
+      - { id: DP-13, slug: dev-process-13-archive-node, zh: published }
+      - { id: DP-14, slug: dev-process-14-synthesis, zh: published }
+      - { id: DP-15, slug: dev-process-15-measurement-iteration, zh: published }
+      - { id: DP-16, slug: dev-process-16-bun-case-study, zh: published }
+      - { id: DP-17, slug: dev-process-17-ponytail-analysis, zh: published }
+      - { id: DP-18, slug: dev-process-18-context-engineering, zh: published }
+      - { id: DP-19, slug: dev-process-19-eval-benchmark-distortion, zh: committed }
+      - { id: DP-20, slug: dev-process-20-context-engineering-framework, zh: committed }
+      - { id: DP-21, slug: dev-process-21-generic-ai-rd-agent-architecture, zh: committed }
+      # DP-19/20/21 于 2026-12-21 独立提交（commit: content: add dev-process 19-21）
+
+  topics:
+    name: 独立技术专题
+    language: zh-CN only
+    topics:
+      - id: TP-01
+        slug: superpowers-vs-openspec
+        title: Superpowers 与 OpenSpec 对比
+        zh: published

@@ -1,0 +1,63 @@
+<script>
+(function() {
+  // Move language switcher toggle into the main menu
+  var source = document.getElementById('lang-switcher-source');
+  var menu = document.querySelector('.main-menu');
+  if (source && menu) {
+    var li = source.querySelector('li');
+    if (li) menu.appendChild(li);
+    if (source.parentNode) source.parentNode.removeChild(source);
+  }
+
+  // Rewrite menu links based on current language (exclude lang toggle which is a div)
+  var lang = document.documentElement.lang;
+  var prefix = lang === 'en' ? '/en' : '';
+  var menuLinks = document.querySelectorAll('.main-menu .menu-item:not(.menu-item-lang) a');
+  menuLinks.forEach(function(link) {
+    var href = link.getAttribute('href');
+    if (href && href.charAt(0) === '/' && href.indexOf('/en') !== 0) {
+      link.setAttribute('href', prefix + href);
+    }
+  });
+
+  // Language toggle click handler
+  var switcher = document.getElementById('lang-switcher');
+  if (switcher) {
+    switcher.addEventListener('click', function(e) {
+      e.preventDefault();
+      var isEn = this.classList.contains('lang-toggle-en');
+      var path = window.location.pathname;
+      var targetUrl;
+      if (isEn) {
+        // Currently English, switch to Chinese
+        targetUrl = path.replace(/^\/en/, '') || '/';
+      } else {
+        // Currently Chinese, switch to English
+        targetUrl = '/en' + (path === '/' ? '/' : path);
+      }
+      try { localStorage.setItem('aptblog.lang', isEn ? 'zh-CN' : 'en'); } catch(err) {}
+      window.location.href = targetUrl;
+    });
+    // Keyboard accessibility
+    switcher.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
+  }
+
+  // First-visit language detection (only when localStorage not set)
+  var stored;
+  try { stored = localStorage.getItem('aptblog.lang'); } catch(err) {}
+  if (!stored) {
+    var navLang = navigator.language || navigator.userLanguage || '';
+    var currentLang = document.documentElement.lang;
+    if (navLang.indexOf('zh') !== 0 && currentLang !== 'en') {
+      var path = window.location.pathname;
+      window.location.href = '/en' + (path === '/' ? '/' : path);
+    }
+    try { localStorage.setItem('aptblog.lang', currentLang); } catch(err) {}
+  }
+})();
+</script>
